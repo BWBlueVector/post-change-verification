@@ -65,18 +65,16 @@ jobs:
           skill_parent = skill_path.parent
           if skill_parent == repo_root:
               skill_directory_name = repo_root.name
+              expected_location = (
+                  f"the repository name when SKILL.md is at root ('{skill_directory_name}')"
+              )
           else:
               skill_directory_name = skill_parent.name
+              expected_location = (
+                  f"the directory containing SKILL.md ('{skill_directory_name}')"
+              )
           actual_name = frontmatter["name"]
           if actual_name != skill_directory_name:
-              if skill_parent == repo_root:
-                  expected_location = (
-                      f"the repository name when SKILL.md is at root ('{skill_directory_name}')"
-                  )
-              else:
-                  expected_location = (
-                      f"the directory containing SKILL.md ('{skill_directory_name}')"
-                  )
               raise SystemExit(
                   f"SKILL.md frontmatter name '{actual_name}' must match {expected_location}."
               )
