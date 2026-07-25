@@ -34,7 +34,12 @@ jobs:
               raise SystemExit("Could not find the end of SKILL.md frontmatter.")
 
           frontmatter_text = contents[len(opening_marker):end_index]
-          frontmatter = yaml.safe_load(frontmatter_text)
+          try:
+              frontmatter = yaml.safe_load(frontmatter_text)
+          except yaml.YAMLError as exc:
+              raise SystemExit(
+                  f"SKILL.md frontmatter contains invalid YAML syntax: {exc}"
+              ) from exc
           if not isinstance(frontmatter, dict):
               raise SystemExit("SKILL.md frontmatter must parse to a YAML mapping.")
 

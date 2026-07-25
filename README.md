@@ -28,7 +28,11 @@ Drop `SKILL.md` into `.claude/skills/post-change-verification/` in your project.
 
 ## Automated checks
 
-GitHub Actions runs `.github/workflows/lint-skill.yml` on every push and pull request to validate that `SKILL.md` has parseable YAML frontmatter, includes required top-level keys (`name`, `description`, `license`, `metadata`), limits `metadata` keys to `author` and `version`, and keeps `name` aligned with the skill directory name.
+GitHub Actions runs `.github/workflows/lint-skill.yml` on every push and pull request. It validates that `SKILL.md`:
+- has parseable YAML frontmatter
+- includes required top-level keys (`name`, `description`, `license`, `metadata`)
+- limits `metadata` keys to `author` and `version`
+- keeps `name` aligned with the `SKILL.md` directory-name rule
 
 ## License
 
