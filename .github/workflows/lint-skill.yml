@@ -25,10 +25,10 @@ jobs:
           skill_path = repo_root / "SKILL.md"
           if not skill_path.exists():
               raise SystemExit("SKILL.md not found at repository root.")
-          contents = skill_path.read_text(encoding="utf-8").replace("\r\n", "\n")
+          contents = skill_path.read_text(encoding="utf-8")
           contents = contents.lstrip("\ufeff")
 
-          frontmatter_match = re.match(r"^---\n(.*?)\n---(?:\n|$)", contents, re.DOTALL)
+          frontmatter_match = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", contents, re.DOTALL)
           if not frontmatter_match:
               raise SystemExit(
                   "SKILL.md is missing valid frontmatter delimiters (---) or has incorrect formatting."
@@ -56,6 +56,12 @@ jobs:
               raise SystemExit("SKILL.md frontmatter 'metadata' must be a mapping.")
 
           allowed_metadata_keys = {"author", "version"}
+          missing_metadata_keys = sorted(allowed_metadata_keys - set(metadata))
+          if missing_metadata_keys:
+              raise SystemExit(
+                  "SKILL.md frontmatter metadata is missing required keys: "
+                  + ", ".join(missing_metadata_keys)
+              )
           extra_metadata_keys = sorted(set(metadata) - allowed_metadata_keys)
           if extra_metadata_keys:
               raise SystemExit(
