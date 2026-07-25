@@ -26,6 +26,10 @@ Turns "verify this is done" into a concrete process:
 
 Drop `SKILL.md` into `.claude/skills/post-change-verification/` in your project. Claude Code picks up project-level skills automatically at session start.
 
+## Automated checks
+
+GitHub Actions runs `.github/workflows/lint-skill.yml` on every push and pull request to validate that `SKILL.md` has parseable YAML frontmatter, includes required top-level keys (`name`, `description`, `license`, `metadata`), limits `metadata` keys to `author` and `version`, and keeps `name` aligned with the skill directory name.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

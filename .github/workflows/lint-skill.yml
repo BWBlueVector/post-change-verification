@@ -1,0 +1,67 @@
+name: Lint SKILL frontmatter
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-skill-frontmatter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate SKILL.md frontmatter
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          skill_path = Path("SKILL.md")
+          contents = skill_path.read_text(encoding="utf-8")
+
+          if not contents.startswith("---\n"):
+              raise SystemExit("SKILL.md must start with a YAML frontmatter block.")
+
+          end_marker = "\n---\n"
+          end_index = contents.find(end_marker, 4)
+          if end_index == -1:
+              raise SystemExit("Could not find the end of SKILL.md frontmatter.")
+
+          frontmatter_text = contents[4:end_index]
+          frontmatter = yaml.safe_load(frontmatter_text)
+          if not isinstance(frontmatter, dict):
+              raise SystemExit("SKILL.md frontmatter must parse to a YAML mapping.")
+
+          required_keys = {"name", "description", "license", "metadata"}
+          missing_keys = sorted(required_keys - set(frontmatter))
+          if missing_keys:
+              raise SystemExit(
+                  f"SKILL.md frontmatter is missing required keys: {', '.join(missing_keys)}"
+              )
+
+          metadata = frontmatter["metadata"]
+          if not isinstance(metadata, dict):
+              raise SystemExit("SKILL.md frontmatter 'metadata' must be a mapping.")
+
+          allowed_metadata_keys = {"author", "version"}
+          extra_metadata_keys = sorted(set(metadata) - allowed_metadata_keys)
+          if extra_metadata_keys:
+              raise SystemExit(
+                  "SKILL.md frontmatter metadata includes unsupported keys: "
+                  + ", ".join(extra_metadata_keys)
+              )
+
+          expected_name = skill_path.resolve().parent.name
+          actual_name = frontmatter["name"]
+          if actual_name != expected_name:
+              raise SystemExit(
+                  f"SKILL.md frontmatter name '{actual_name}' must match "
+                  f"directory name '{expected_name}'."
+              )
+
+          print("SKILL.md frontmatter checks passed.")
+          PY
