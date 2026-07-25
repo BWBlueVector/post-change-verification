@@ -26,10 +26,13 @@ jobs:
           if not skill_path.exists():
               raise SystemExit("SKILL.md not found at repository root.")
           contents = skill_path.read_text(encoding="utf-8").replace("\r\n", "\n")
+          contents = contents.lstrip("\ufeff")
 
           frontmatter_match = re.match(r"^---\n(.*?)\n---(?:\n|$)", contents, re.DOTALL)
           if not frontmatter_match:
-              raise SystemExit("Could not find the end of SKILL.md frontmatter.")
+              raise SystemExit(
+                  "SKILL.md is missing valid frontmatter delimiters (---) or has incorrect formatting."
+              )
 
           frontmatter_text = frontmatter_match.group(1)
           try:
