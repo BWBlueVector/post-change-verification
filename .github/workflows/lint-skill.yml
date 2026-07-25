@@ -18,6 +18,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import re
           import yaml
 
           repo_root = Path.cwd().resolve()
@@ -26,16 +27,11 @@ jobs:
               raise SystemExit("SKILL.md not found at repository root.")
           contents = skill_path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
-          opening_marker = "---\n"
-          if not contents.startswith(opening_marker):
-              raise SystemExit("SKILL.md must start with a YAML frontmatter block.")
-
-          end_marker = "\n---\n"
-          end_index = contents.find(end_marker, len(opening_marker))
-          if end_index == -1:
+          frontmatter_match = re.match(r"^---\n(.*?)\n---(?:\n|$)", contents, re.DOTALL)
+          if not frontmatter_match:
               raise SystemExit("Could not find the end of SKILL.md frontmatter.")
 
-          frontmatter_text = contents[len(opening_marker):end_index]
+          frontmatter_text = frontmatter_match.group(1)
           try:
               frontmatter = yaml.safe_load(frontmatter_text)
           except yaml.YAMLError as exc:
