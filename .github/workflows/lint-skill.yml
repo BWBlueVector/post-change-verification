@@ -22,7 +22,9 @@ jobs:
 
           repo_root = Path.cwd().resolve()
           skill_path = repo_root / "SKILL.md"
-          contents = skill_path.read_text(encoding="utf-8")
+          if not skill_path.exists():
+              raise SystemExit("SKILL.md not found at repository root.")
+          contents = skill_path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
           opening_marker = "---\n"
           if not contents.startswith(opening_marker):
