@@ -20,7 +20,8 @@ jobs:
           from pathlib import Path
           import yaml
 
-          skill_path = Path("SKILL.md")
+          repo_root = Path.cwd().resolve()
+          skill_path = repo_root / "SKILL.md"
           contents = skill_path.read_text(encoding="utf-8")
 
           if not contents.startswith("---\n"):
@@ -55,7 +56,11 @@ jobs:
                   + ", ".join(extra_metadata_keys)
               )
 
-          skill_directory_name = skill_path.resolve().parent.name
+          skill_parent = skill_path.parent
+          if skill_parent == repo_root:
+              skill_directory_name = repo_root.name
+          else:
+              skill_directory_name = skill_parent.name
           actual_name = frontmatter["name"]
           if actual_name != skill_directory_name:
               raise SystemExit(
