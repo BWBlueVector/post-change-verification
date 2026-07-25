@@ -1,0 +1,90 @@
+name: Lint SKILL frontmatter
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-skill-frontmatter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate SKILL.md frontmatter
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import yaml
+
+          repo_root = Path.cwd().resolve()
+          skill_path = repo_root / "SKILL.md"
+          if not skill_path.exists():
+              raise SystemExit("SKILL.md not found at repository root.")
+          contents = skill_path.read_text(encoding="utf-8")
+          contents = contents.lstrip("\ufeff")
+
+          frontmatter_match = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", contents, re.DOTALL)
+          if not frontmatter_match:
+              raise SystemExit(
+                  "SKILL.md is missing valid frontmatter delimiters (---) or has incorrect formatting."
+              )
+
+          frontmatter_text = frontmatter_match.group(1)
+          try:
+              frontmatter = yaml.safe_load(frontmatter_text)
+          except yaml.YAMLError as exc:
+              raise SystemExit(
+                  f"SKILL.md frontmatter contains invalid YAML syntax: {exc}"
+              ) from exc
+          if not isinstance(frontmatter, dict):
+              raise SystemExit("SKILL.md frontmatter must parse to a YAML mapping.")
+
+          required_keys = {"name", "description", "license", "metadata"}
+          missing_keys = sorted(required_keys - set(frontmatter))
+          if missing_keys:
+              raise SystemExit(
+                  f"SKILL.md frontmatter is missing required keys: {', '.join(missing_keys)}"
+              )
+
+          metadata = frontmatter["metadata"]
+          if not isinstance(metadata, dict):
+              raise SystemExit("SKILL.md frontmatter 'metadata' must be a mapping.")
+
+          allowed_metadata_keys = {"author", "version"}
+          missing_metadata_keys = sorted(allowed_metadata_keys - set(metadata))
+          if missing_metadata_keys:
+              raise SystemExit(
+                  "SKILL.md frontmatter metadata is missing required keys: "
+                  + ", ".join(missing_metadata_keys)
+              )
+          extra_metadata_keys = sorted(set(metadata) - allowed_metadata_keys)
+          if extra_metadata_keys:
+              raise SystemExit(
+                  "SKILL.md frontmatter metadata includes unsupported keys: "
+                  + ", ".join(extra_metadata_keys)
+              )
+
+          skill_parent = skill_path.parent
+          if skill_parent == repo_root:
+              skill_directory_name = repo_root.name
+              expected_location = (
+                  f"the repository name when SKILL.md is at root ('{skill_directory_name}')"
+              )
+          else:
+              skill_directory_name = skill_parent.name
+              expected_location = (
+                  f"the directory containing SKILL.md ('{skill_directory_name}')"
+              )
+          actual_name = frontmatter["name"]
+          if actual_name != skill_directory_name:
+              raise SystemExit(
+                  f"SKILL.md frontmatter name '{actual_name}' must match {expected_location}."
+              )
+
+          print("SKILL.md frontmatter checks passed.")
+          PY
